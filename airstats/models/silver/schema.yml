@@ -1,0 +1,57 @@
+models:
+  - name: silver_airports
+    columns:
+      - name: airport_ident
+        data_tests:
+          - unique
+          - not_null
+      - name: airport_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['small_airport', 'medium_airport', 'large_airport', 'heliport', 'seaplane_base', 'balloonport', 'closed']
+      - name: airport_name
+        data_tests:
+          - not_null
+
+  - name: silver_runways
+    columns:
+      - name: runway_id
+        data_tests:
+          - unique
+          - not_null
+      - name: airport_ident
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_airports')
+                field: airport_ident
+              config:
+                severity: warn
+      - name: runway_surface
+        data_tests:
+          - not_null
+
+  - name: silver_airport_comments
+    columns:
+      - name: comment_id
+        data_tests:
+          - unique
+          - not_null
+      - name: airport_ident
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_airports')
+                field: airport_ident
+              config:
+                severity: warn
+      - name: member_nickname
+        data_tests:
+          - not_null
+      - name: comment_body
+        data_tests:
+          - not_null
