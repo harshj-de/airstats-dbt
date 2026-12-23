@@ -1,0 +1,8 @@
+sources:
+  - name: airstats
+    schema: raw
+    tables:
+      - name: airports
+      - name: runways
+      - name: comments
+        identifier: airport_comments
