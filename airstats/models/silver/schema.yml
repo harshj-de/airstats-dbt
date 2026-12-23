@@ -1,44 +1,60 @@
+version: 2
+
 models:
   - name: silver_airports
+    description: "One row per airport, heliport or seaplane base worldwide, cleaned from the OurAirports source."
     columns:
       - name: airport_ident
+        description: "Unique airport code (ICAO code or a local code like US-12516). Primary key."
         data_tests:
           - unique
           - not_null
       - name: airport_type
+        description: "Kind of facility, e.g. small_airport, large_airport, heliport or closed."
         data_tests:
           - not_null
           - accepted_values:
               arguments:
-                values: ['small_airport', 'medium_airport', 'large_airport', 'heliport', 'seaplane_base', 'balloonport', 'closed']
+                values: ['small_airport','medium_airport','large_airport','heliport','seaplane_base','balloonport','closed']
       - name: airport_name
+        description: "Official name of the airport."
         data_tests:
           - not_null
       - name: airport_lat
+        description: "Latitude in decimal degrees (-90 to 90)."
         data_tests:
           - dbt_expectations.expect_column_values_to_be_between:
               arguments:
                 min_value: -90
                 max_value: 90
       - name: airport_long
+        description: "Longitude in decimal degrees (-180 to 180)."
         data_tests:
           - dbt_expectations.expect_column_values_to_be_between:
               arguments:
                 min_value: -180
                 max_value: 180
+      - name: continent
+        description: "Two-letter continent code, e.g. AS for Asia, EU for Europe."
       - name: iso_country
+        description: "Two-letter ISO country code, e.g. IN, US, DE."
         data_tests:
           - dbt_expectations.expect_column_values_to_match_regex:
               arguments:
                 regex: "^[A-Z]{2}$"
+      - name: iso_region
+        description: "ISO region code, country plus region, e.g. IN-GJ for Gujarat."
 
   - name: silver_runways
+    description: "One row per runway. Each runway belongs to one airport through airport_ident."
     columns:
       - name: runway_id
+        description: "Unique runway ID. Primary key."
         data_tests:
           - unique
           - not_null
       - name: airport_ident
+        description: "Code of the airport this runway belongs to. Links to silver_airports."
         data_tests:
           - not_null
           - relationships:
@@ -47,17 +63,29 @@ models:
                 field: airport_ident
               config:
                 severity: warn
+      - name: runway_length_ft
+        description: "Runway length in feet."
+      - name: runway_width_ft
+        description: "Runway width in feet."
       - name: runway_surface
+        description: "Surface material, e.g. ASP (asphalt) or GRS (grass). __UNKNOWN__ when the source was empty."
         data_tests:
           - not_null
+      - name: runway_lighted
+        description: "1 if the runway has lights, 0 if not."
+      - name: runway_closed
+        description: "1 if the runway is closed, 0 if open."
 
   - name: silver_airport_comments
+    description: "Community comments about airports. Loaded incrementally: each run adds only comments with a higher comment_id."
     columns:
       - name: comment_id
+        description: "Unique comment ID. Primary key and the incremental watermark."
         data_tests:
           - unique
           - not_null
       - name: airport_ident
+        description: "Code of the airport the comment is about. About 9% point to airports no longer in silver_airports (deleted or re-coded)."
         data_tests:
           - not_null
           - relationships:
@@ -66,9 +94,17 @@ models:
                 field: airport_ident
               config:
                 severity: warn
+      - name: comment_timestamp
+        description: "When the comment was posted."
       - name: member_nickname
+        description: "Nickname of the member who posted. __UNKNOWN__ when missing."
         data_tests:
           - not_null
+      - name: comment_subject
+        description: "Comment title."
       - name: comment_body
+        description: "Comment text. Empty comments are filtered out."
         data_tests:
           - not_null
+      - name: loaded_at
+        description: "When dbt loaded this row into the table."
