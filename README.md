@@ -285,12 +285,14 @@ The airport `Los Angeles County Sheriff's Department Heliport` (airport_ident: `
 
 * Updating the record to "closed":
   ```
+  UPDATE AIRSTATS.RAW.AIRPORTS
+  SET type = 'closed'
+  WHERE ident = '01CN';
   REPLACE THIS BLOCK BY PASTING THE SQL you executed
-  ```
-* Command to execute and snapshot update:
-  ```
+  ```Command to execute and snapshot update:
+  ```dbt snapshot
   REPLACE THIS CODE BLOCK BY PASTING THE dbt COMMAND YOU EXECUTED
-  ``` 
+  ```dbt run --select silver_airports 
 
 #### Analyses
 * Create `analyses/la_heliport_closed.sql` where you validate if the snapshot went through - select every line corresponding to this airport in the snapshot table.
