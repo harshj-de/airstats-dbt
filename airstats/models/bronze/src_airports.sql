@@ -1,3 +1,5 @@
+{{ config(materialized = 'ephemeral') }}
+
 WITH raw_airports AS(
     SELECT * FROM {{ source('airstats', 'airports') }}
 )

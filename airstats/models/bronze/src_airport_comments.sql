@@ -1,3 +1,5 @@
+{{ config(materialized = 'ephemeral') }}
+
 WITH raw_comments AS(
     SELECT * FROM {{ source('airstats', 'comments') }}
 )

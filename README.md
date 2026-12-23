@@ -253,14 +253,18 @@ Add a new record to `RAW.airport_comments`. Then materialize the incremental mod
 Add your solution in the next lines:
 * Adding a new record:
   ```
-  REPLACE THIS CODE BLOCK BY PASTING THE SQL for adding a new record to `RAW.airport_comments`
+  INSERT INTO AIRSTATS.RAW.AIRPORT_COMMENTS
+      (id, thread_ref, airport_ref, airport_ident, date, member_nickname, subject, body)
+  VALUES
+      (602622, NULL, 6523, '00A', CURRENT_TIMESTAMP(), 'harshj', 'Capstone test', 'Testing the incremental load');
   ```
 * Command to execute to update this model (but only this model, not all the models):
-  ```
+  ``` dbt run --select silver_airport_comments
   REPLACE THIS CODE BLOCK BY PASTING THE dbt COMMAND YOU EXECUTED
   ``` 
 * Execute an SQL on the Snowflake UI to ensure the new record has been added:
-  ```
+  ```Result: 1 row
+  COMMENT_ID=602622 | AIRPORT_IDENT=00A | MEMBER_NICKNAME=harshj | COMMENT_SUBJECT=Capstone test | COMMENT_BODY=Testing the incremental load
   REPLACE THIS CODE BLOCK BY PASTING 
   1) THE SQL to extract the new record from `silver_airport_comments`
   2) THE result you see in Snowflake
