@@ -10,7 +10,7 @@ models:
           - unique
           - not_null
       - name: airport_type
-        description: "Kind of facility, e.g. small_airport, large_airport, heliport or closed."
+        description: "{{ doc('airport_type') }}"
         data_tests:
           - not_null
           - accepted_values:
